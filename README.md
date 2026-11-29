@@ -386,3 +386,33 @@ NoteDiscovery operates three environments.
 
 ### Secrets Management
 All secrets in environment variables — never hardcoded. Rotate quarterly via Vault.
+
+
+## Scheduled Jobs
+
+NoteDiscovery uses Spring `@Scheduled` for background tasks.
+
+### Built-in jobs
+| Job | Schedule | Purpose |
+|-----|----------|---------|
+| `cleanupExpiredTokens` | Every hour | Delete JWTs past TTL |
+| `archiveOldAuditLogs` | Daily 02:00 | Move audit logs to cold storage |
+| `sendWeeklyDigest` | Mon 09:00 | Email weekly activity summary |
+| `refreshFeatureFlags` | Every 5 min | Pull latest flag config |
+
+### Write a custom job
+```java
+@Component
+public class CustomJob {
+
+    @Scheduled(cron = "0 */15 * * * *")  // every 15 minutes
+    public void refreshCache() {
+        log.info("Cache refresh started");
+        // ...
+        log.info("Cache refresh completed");
+    }
+}
+```
+
+### HA mode
+On multi-instance deployments, use ShedLock or Quartz to prevent double-execution.
